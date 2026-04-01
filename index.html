@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Creative Constraints</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #F5F2EB;
+      --white: #FFFFFF;
+      --ink: #111111;
+      --ink-mid: #555555;
+      --ink-light: #999999;
+      --ink-rule: #DEDEDE;
+      --radius: 2px;
+      --font: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-display: 'Caveat', cursive;
+      --timer-c: 427.26; /* 2π × 68 */
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font);
+      background-color: var(--paper);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2.5rem 1.5rem 4rem;
+      color: var(--ink);
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 2px solid var(--ink);
+      width: 100%;
+      max-width: 860px;
+    }
+
+    .header__title {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 7vw, 4.8rem);
+      font-weight: 700;
+      line-height: 1.0;
+      color: var(--ink);
+    }
+
+    /* ── Main layout ── */
+    .main {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.75rem;
+    }
+
+    /* ── Cards ── */
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      width: 100%;
+    }
+
+    .card {
+      background: var(--white);
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      box-shadow: 5px 5px 0 var(--ink);
+      padding: 1.5rem;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      color: var(--ink);
+      transition: box-shadow 0.12s ease, transform 0.12s ease;
+    }
+
+    .card:hover {
+      box-shadow: 7px 7px 0 var(--ink);
+      transform: translate(-1px, -1px);
+    }
+
+    .card__badge {
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-mid);
+    }
+
+    .card__prompt {
+      flex: 1;
+      font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+      font-weight: 500;
+      line-height: 1.5;
+      display: flex;
+      align-items: center;
+    }
+
+    .card__prompt.is-animating {
+      animation: promptSwap 0.35s cubic-bezier(0.4, 0, 0.2, 1) both;
+    }
+
+    @keyframes promptSwap {
+      0%   { opacity: 1; transform: translateY(0); }
+      35%  { opacity: 0; transform: translateY(-6px); }
+      65%  { opacity: 0; transform: translateY(6px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .card__footer {
+      display: flex;
+      justify-content: flex-end;
+      border-top: 1px solid var(--ink-rule);
+      padding-top: 0.7rem;
+    }
+
+    .btn-shuffle-card {
+      font-family: var(--font);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-light);
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      transition: color 0.12s;
+    }
+
+    .btn-shuffle-card:hover { color: var(--ink); }
+
+    /* ── Shuffle-all button ── */
+    .btn-shuffle-all {
+      font-family: var(--font);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+      background: transparent;
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 0.6rem 1.75rem;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--ink);
+      transition: background 0.12s, color 0.12s, box-shadow 0.12s, transform 0.12s;
+    }
+
+    .btn-shuffle-all:hover {
+      background: var(--ink);
+      color: var(--white);
+      box-shadow: 5px 5px 0 var(--ink-mid);
+      transform: translate(-1px, -1px);
+    }
+
+    .btn-shuffle-all:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    /* ── Timer section ── */
+    .timer-section {
+      background: var(--white);
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      box-shadow: 5px 5px 0 var(--ink);
+      padding: 1.75rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.1rem;
+      width: 100%;
+      max-width: 320px;
+    }
+
+    .timer-label {
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-mid);
+    }
+
+    .timer-ring-wrap {
+      position: relative;
+      width: 160px;
+      height: 160px;
+    }
+
+    .timer-svg {
+      width: 160px;
+      height: 160px;
+      transform: rotate(-90deg);
+    }
+
+    .timer-svg circle { fill: none; stroke-width: 2; }
+
+    .timer-track { stroke: var(--ink-rule); }
+
+    .timer-arc {
+      stroke: var(--ink);
+      stroke-linecap: butt;
+      stroke-dasharray: var(--timer-c);
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 1s linear;
+    }
+
+    .timer-face {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.1rem;
+    }
+
+    .timer-digits {
+      font-family: var(--font-display);
+      font-size: 2.8rem;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--ink);
+      letter-spacing: -1px;
+    }
+
+    .timer-status {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-light);
+    }
+
+    .timer-ring-wrap.is-complete {
+      animation: completeFlash 0.5s ease-in-out 0s 6 alternate;
+    }
+
+    @keyframes completeFlash {
+      from { opacity: 1; }
+      to   { opacity: 0.35; }
+    }
+
+    .timer-controls { display: flex; gap: 0.65rem; }
+
+    .btn-timer {
+      font-family: var(--font);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border-radius: var(--radius);
+      padding: 0.55rem 1.4rem;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s, box-shadow 0.12s, transform 0.12s;
+    }
+
+    .btn-timer--primary {
+      background: var(--ink);
+      color: var(--white);
+      border: 2px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink-mid);
+    }
+
+    .btn-timer--primary:hover {
+      box-shadow: 4px 4px 0 var(--ink-mid);
+      transform: translate(-1px, -1px);
+    }
+
+    .btn-timer--primary:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ink-mid);
+    }
+
+    .btn-timer--secondary {
+      background: transparent;
+      color: var(--ink-mid);
+      border: 2px solid var(--ink-rule);
+    }
+
+    .btn-timer--secondary:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    /* ── Setup / error notices ── */
+    .notice {
+      width: 100%;
+      max-width: 860px;
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      border: 2px dashed var(--ink-mid);
+      color: var(--ink);
+      background: var(--white);
+    }
+
+    .notice strong {
+      display: block;
+      font-size: 0.95rem;
+      margin-bottom: 0.3rem;
+    }
+
+    code {
+      background: rgba(0, 0, 0, 0.07);
+      border-radius: 2px;
+      padding: 0.12em 0.45em;
+      font-size: 0.85em;
+      font-family: 'Courier New', monospace;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      margin-top: 3rem;
+      width: 100%;
+      max-width: 860px;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--ink-rule);
+      font-size: 0.78rem;
+      color: var(--ink-light);
+      line-height: 1.6;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 580px) {
+      .cards { grid-template-columns: 1fr; }
+      .timer-section { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <h1 class="header__title">Creative Constraints</h1>
+  </header>
+
+  <main class="main">
+
+    <!-- Setup notice (shown when URL is not yet configured) -->
+    <div class="notice notice--setup" id="noticeSetup" hidden>
+      <strong>⚙️ One-time setup needed</strong>
+      Open <code>index.html</code> and set <code>SHEET_CSV_URL</code> near the top of the script to
+      your published Google Sheet CSV link. In your sheet: <strong>File → Share → Publish to web</strong>,
+      pick your sheet tab and <em>Comma-separated values (.csv)</em>, then paste the URL into the constant.
+    </div>
+
+    <!-- Error notice -->
+    <div class="notice notice--error" id="noticeError" hidden>
+      <strong>Couldn't load constraints</strong>
+      <span id="errorDetail"></span>
+    </div>
+
+    <!-- Prompt cards -->
+    <div class="cards">
+
+      <div class="card card--a">
+        <div class="card__badge">Interaction / Modality</div>
+        <div class="card__prompt" id="promptA">Loading your constraints…</div>
+        <div class="card__footer">
+          <button class="btn-shuffle-card" onclick="shuffleCard('a')" aria-label="New Interaction / Modality prompt">
+            ↻ New
+          </button>
+        </div>
+      </div>
+
+      <div class="card card--b">
+        <div class="card__badge">User Context / Experience</div>
+        <div class="card__prompt" id="promptB">Loading your constraints…</div>
+        <div class="card__footer">
+          <button class="btn-shuffle-card" onclick="shuffleCard('b')" aria-label="New User Context / Experience prompt">
+            ↻ New
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Shuffle all -->
+    <button class="btn-shuffle-all" onclick="shuffleAll()" aria-label="Get two new random constraints">
+      New Constraints
+    </button>
+
+    <!-- Timer -->
+    <div class="timer-section" aria-label="Five minute brainstorm timer">
+      <div class="timer-label">Brainstorm Timer</div>
+
+      <div class="timer-ring-wrap" id="timerRingWrap">
+        <svg class="timer-svg" viewBox="0 0 168 168" aria-hidden="true">
+          <circle class="timer-track" cx="84" cy="84" r="68" />
+          <circle class="timer-arc"   cx="84" cy="84" r="68" id="timerArc" />
+        </svg>
+        <div class="timer-face">
+          <div class="timer-digits" id="timerDigits" aria-live="off">5:00</div>
+          <div class="timer-status" id="timerStatus" aria-live="polite">ready</div>
+        </div>
+      </div>
+
+      <div class="timer-controls">
+        <button class="btn-timer btn-timer--primary" id="btnStart" onclick="toggleTimer()">Start</button>
+        <button class="btn-timer btn-timer--secondary" onclick="resetTimer()">Reset</button>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    This site was created by Jordan Wirfs-Brock and the students of CS-301 at Whitman College as a brainstorming support tool. The students generated the constraint prompts, and Jordan used Claude Code to build the site.
+  </footer>
+
+  <script>
+    // ─────────────────────────────────────────────────────────────
+    //  CONFIGURATION
+    //
+    //  How to get your Google Sheet CSV URL:
+    //  1. Open your Google Sheet
+    //  2. File → Share → Publish to web
+    //  3. In the first dropdown, choose the specific sheet tab
+    //  4. In the second dropdown, choose "Comma-separated values (.csv)"
+    //  5. Click "Publish" and copy the URL
+    //  6. Paste it below (replace the empty string)
+    //
+    //  The URL looks like:
+    //  https://docs.google.com/spreadsheets/d/e/2PACX-…/pub?…&output=csv
+    // ─────────────────────────────────────────────────────────────
+    const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQjbXJo5UoVcMkwpKMuxlRWpkmd1LiaJu-87sFUGOIi3J-fi1XKlOF3ldH_Majwg3LGrn53O-MjadCA/pub?gid=0&single=true&output=csv';
+
+    // These must match the category values in column B of your sheet exactly.
+    const CAT_A = 'Interaction/Modality';
+    const CAT_B = 'User Context/Experience';
+
+    const TIMER_TOTAL = 5 * 60; // seconds
+    const CIRCUMFERENCE = 2 * Math.PI * 68; // ≈ 427.26
+
+    // ── State ──
+    const pool = { a: [], b: [] };
+    let timeLeft = TIMER_TOTAL;
+    let running  = false;
+    let ticker   = null;
+
+    // ── Elements ──
+    const promptA      = document.getElementById('promptA');
+    const promptB      = document.getElementById('promptB');
+    const timerDigits  = document.getElementById('timerDigits');
+    const timerStatus  = document.getElementById('timerStatus');
+    const timerArc     = document.getElementById('timerArc');
+    const timerRingWrap = document.getElementById('timerRingWrap');
+    const btnStart     = document.getElementById('btnStart');
+    const noticeSetup  = document.getElementById('noticeSetup');
+    const noticeError  = document.getElementById('noticeError');
+    const errorDetail  = document.getElementById('errorDetail');
+
+    // ── CSV parser ──
+    function parseCSV(text) {
+      const rows = [];
+      for (const line of text.split(/\r?\n/)) {
+        if (!line.trim()) continue;
+        rows.push(parseCSVRow(line));
+      }
+      return rows;
+    }
+
+    function parseCSVRow(line) {
+      const fields = [];
+      let field = '';
+      let inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const c = line[i];
+        if (c === '"') {
+          if (inQ && line[i + 1] === '"') { field += '"'; i++; }
+          else inQ = !inQ;
+        } else if (c === ',' && !inQ) {
+          fields.push(field.trim());
+          field = '';
+        } else {
+          field += c;
+        }
+      }
+      fields.push(field.trim());
+      return fields;
+    }
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    // ── Data loading ──
+    async function loadData() {
+      if (!SHEET_CSV_URL) {
+        noticeSetup.hidden = false;
+        setPrompt('a', 'Add your Google Sheet URL to get started!');
+        setPrompt('b', 'See the setup notice above ↑');
+        return;
+      }
+
+      try {
+        const res = await fetch(SHEET_CSV_URL);
+        if (!res.ok) throw new Error(`Network error: HTTP ${res.status}`);
+        const text = await res.text();
+
+        pool.a = [];
+        pool.b = [];
+
+        for (const fields of parseCSV(text)) {
+          if (fields.length < 2) continue;
+          const prompt   = fields[0].trim();
+          const category = fields[1].trim();
+          if (!prompt) continue;
+          if (category === CAT_A) pool.a.push(prompt);
+          else if (category === CAT_B) pool.b.push(prompt);
+        }
+
+        if (!pool.a.length && !pool.b.length) {
+          throw new Error(
+            `No prompts found. Make sure column B contains exactly "${CAT_A}" or "${CAT_B}".`
+          );
+        }
+
+        shuffleAll();
+
+      } catch (err) {
+        noticeError.hidden = false;
+        errorDetail.textContent = ' ' + err.message;
+        setPrompt('a', 'Couldn\'t load — see notice above');
+        setPrompt('b', 'Couldn\'t load — see notice above');
+      }
+    }
+
+    // ── Prompt helpers ──
+    function setPrompt(card, text) {
+      const el = card === 'a' ? promptA : promptB;
+      el.classList.remove('is-animating');
+      void el.offsetWidth; // force reflow to re-trigger animation
+      el.classList.add('is-animating');
+      el.textContent = text;
+    }
+
+    function shuffleCard(card) {
+      const arr = pool[card];
+      if (!arr.length) return;
+      setPrompt(card, pickRandom(arr));
+    }
+
+    function shuffleAll() {
+      if (pool.a.length) setPrompt('a', pickRandom(pool.a));
+      if (pool.b.length) setPrompt('b', pickRandom(pool.b));
+    }
+
+    // ── Timer ──
+    function renderTimer() {
+      const m = Math.floor(timeLeft / 60);
+      const s = timeLeft % 60;
+      timerDigits.textContent = `${m}:${s.toString().padStart(2, '0')}`;
+
+      // Arc progress
+      const pct = timeLeft / TIMER_TOTAL;
+      timerArc.style.strokeDashoffset = CIRCUMFERENCE * (1 - pct);
+
+      // Status text
+      if (timeLeft === 0) timerStatus.textContent = "time's up!";
+      else if (running)   timerStatus.textContent = 'brainstorming…';
+      else if (timeLeft < TIMER_TOTAL) timerStatus.textContent = 'paused';
+      else               timerStatus.textContent = 'ready';
+    }
+
+    function toggleTimer() {
+      if (timeLeft === 0) return;
+      running ? pause() : start();
+    }
+
+    function start() {
+      running = true;
+      btnStart.textContent = 'Pause';
+      ticker = setInterval(() => {
+        timeLeft--;
+        renderTimer();
+        if (timeLeft <= 0) {
+          clearInterval(ticker);
+          running = false;
+          btnStart.textContent = 'Start';
+          timerRingWrap.classList.add('is-complete');
+        }
+      }, 1000);
+      renderTimer();
+    }
+
+    function pause() {
+      clearInterval(ticker);
+      running = false;
+      btnStart.textContent = 'Resume';
+      renderTimer();
+    }
+
+    function resetTimer() {
+      clearInterval(ticker);
+      running = false;
+      timeLeft = TIMER_TOTAL;
+      btnStart.textContent = 'Start';
+      timerRingWrap.classList.remove('is-complete');
+      renderTimer();
+    }
+
+    // ── Init ──
+    renderTimer();
+    loadData();
+  </script>
+
+</body>
+</html>
